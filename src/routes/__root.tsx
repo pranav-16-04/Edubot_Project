@@ -4,6 +4,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { QueryClient } from '@tanstack/react-query';
 import BaseEdubotHeader from '@/components/custom/base/BaseEdubotHeader';
 import BaseEdubotSidebar from '@/components/custom/base/BaseEdubotSidebar';
+import React from 'react';
  
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -29,14 +30,26 @@ export const Route = createRootRouteWithContext<{
 //     </>
 //   );
 // } 
-
 function RootComponent() {
+  const [isSidebarOpen, setSidebarOpen] = React.useState(true);
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      setSidebarOpen(window.innerWidth >= 768);
+    };
+    handleResize(); // Initial check on mount
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const toggleSidebar = () => setSidebarOpen(prev => !prev);
+
   return (
     <div className="tw-font-montserrat tw-flex tw-flex-col tw-h-screen">
       <BaseEdubotHeader />
       <div className="tw-flex tw-flex-1 tw-overflow-hidden">
-        <BaseEdubotSidebar />
-        <main className="tw-flex-1 tw-overflow-auto tw-p-6">
+        <BaseEdubotSidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+        <main className="tw-flex-1 tw-overflow-auto">
           <Outlet />
         </main>
       </div>

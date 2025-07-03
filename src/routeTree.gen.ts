@@ -13,8 +13,10 @@
 import { Route as rootRoute } from './routes/__root'
 import { Route as IndexImport } from './routes/index'
 import { Route as UsersIndexImport } from './routes/users/index'
+import { Route as StudentsIndexImport } from './routes/students/index'
 import { Route as UsersAddImport } from './routes/users/add'
 import { Route as UsersUserIdImport } from './routes/users/$userId'
+import { Route as StudentsAddImport } from './routes/students/add'
 
 // Create/Update Routes
 
@@ -30,6 +32,12 @@ const UsersIndexRoute = UsersIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const StudentsIndexRoute = StudentsIndexImport.update({
+  id: '/students/',
+  path: '/students/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const UsersAddRoute = UsersAddImport.update({
   id: '/users/add',
   path: '/users/add',
@@ -42,6 +50,12 @@ const UsersUserIdRoute = UsersUserIdImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const StudentsAddRoute = StudentsAddImport.update({
+  id: '/students/add',
+  path: '/students/add',
+  getParentRoute: () => rootRoute,
+} as any)
+
 // Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
@@ -51,6 +65,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/students/add': {
+      id: '/students/add'
+      path: '/students/add'
+      fullPath: '/students/add'
+      preLoaderRoute: typeof StudentsAddImport
       parentRoute: typeof rootRoute
     }
     '/users/$userId': {
@@ -67,6 +88,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersAddImport
       parentRoute: typeof rootRoute
     }
+    '/students/': {
+      id: '/students/'
+      path: '/students'
+      fullPath: '/students'
+      preLoaderRoute: typeof StudentsIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/users/': {
       id: '/users/'
       path: '/users'
@@ -81,46 +109,75 @@ declare module '@tanstack/react-router' {
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/students/add': typeof StudentsAddRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/users/add': typeof UsersAddRoute
+  '/students': typeof StudentsIndexRoute
   '/users': typeof UsersIndexRoute
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/students/add': typeof StudentsAddRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/users/add': typeof UsersAddRoute
+  '/students': typeof StudentsIndexRoute
   '/users': typeof UsersIndexRoute
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
+  '/students/add': typeof StudentsAddRoute
   '/users/$userId': typeof UsersUserIdRoute
   '/users/add': typeof UsersAddRoute
+  '/students/': typeof StudentsIndexRoute
   '/users/': typeof UsersIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/users/$userId' | '/users/add' | '/users'
+  fullPaths:
+    | '/'
+    | '/students/add'
+    | '/users/$userId'
+    | '/users/add'
+    | '/students'
+    | '/users'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/users/$userId' | '/users/add' | '/users'
-  id: '__root__' | '/' | '/users/$userId' | '/users/add' | '/users/'
+  to:
+    | '/'
+    | '/students/add'
+    | '/users/$userId'
+    | '/users/add'
+    | '/students'
+    | '/users'
+  id:
+    | '__root__'
+    | '/'
+    | '/students/add'
+    | '/users/$userId'
+    | '/users/add'
+    | '/students/'
+    | '/users/'
   fileRoutesById: FileRoutesById
 }
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StudentsAddRoute: typeof StudentsAddRoute
   UsersUserIdRoute: typeof UsersUserIdRoute
   UsersAddRoute: typeof UsersAddRoute
+  StudentsIndexRoute: typeof StudentsIndexRoute
   UsersIndexRoute: typeof UsersIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StudentsAddRoute: StudentsAddRoute,
   UsersUserIdRoute: UsersUserIdRoute,
   UsersAddRoute: UsersAddRoute,
+  StudentsIndexRoute: StudentsIndexRoute,
   UsersIndexRoute: UsersIndexRoute,
 }
 
@@ -135,19 +192,27 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
+        "/students/add",
         "/users/$userId",
         "/users/add",
+        "/students/",
         "/users/"
       ]
     },
     "/": {
       "filePath": "index.tsx"
     },
+    "/students/add": {
+      "filePath": "students/add.tsx"
+    },
     "/users/$userId": {
       "filePath": "users/$userId.tsx"
     },
     "/users/add": {
       "filePath": "users/add.tsx"
+    },
+    "/students/": {
+      "filePath": "students/index.tsx"
     },
     "/users/": {
       "filePath": "users/index.tsx"
