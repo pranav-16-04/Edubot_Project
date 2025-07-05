@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaEdit } from 'react-icons/fa';
 import { Link } from '@tanstack/react-router';
+import { useStudentStore } from './store/studentStore'; 
 type Student = {
   id: string;
   name: string;
@@ -10,55 +11,6 @@ type Student = {
   program: string;
   status: 'Active' | 'Inactive';
 };
-
-const studentData: Student[] = [
-  {
-    id: '1',
-    name: 'Scarlett Johansson',
-    email: 'scarlettjohansson@gmail.com',
-    mentor: 'Chloe',
-    organization: 'ABC organization',
-    program: 'Programming fundamentals',
-    status: 'Active',
-  },
-  {
-    id: '2',
-    name: 'Rahul kumar',
-    email: 'rahul@gmail.com',
-    mentor: 'Diana',
-    organization: 'XYZ organization',
-    program: 'Python for beginners',
-    status: 'Inactive',
-  },
-  {
-    id: '3',
-    name: 'Tony Stark',
-    email: 'stark@gmail.com',
-    mentor: 'Chloe',
-    organization: 'XYZ organization',
-    program: 'Web Development',
-    status: 'Active',
-  },
-  {
-    id: '4',
-    name: 'Bruce Wayne',
-    email: 'iambatman@gmail.com',
-    mentor: 'Diana',
-    organization: 'ABC organization',
-    program: 'Data Science',
-    status: 'Active',
-  },
-  {
-    id: '5',
-    name: 'Natasha Romanoff',
-    email: 'blackwidow@gmail.com',
-    mentor: 'Chloe',
-    organization: 'XYZ organization',
-    program: 'Machine Learning',
-    status: 'Inactive',
-  },
-  // Add more mock students as needed
-];
 
 const FILTER_FIELDS = ['Organization', 'Course / Program', 'Status', 'Name', 'User ID','Email'];
 const CONDITIONS = ['Equals to', 'Starts with', 'Contains'];
@@ -70,8 +22,9 @@ const Student = () => {
   const [filterCondition, setFilterCondition] = useState('Contains');
   const [filterValue, setFilterValue] = useState('');
   const [page, setPage] = useState(1);
+  const students = useStudentStore((state) => state.students);
 
-  const filtered = studentData.filter((student) => {
+  const filtered = students.filter((student) => {
     const value = ((): string => {
       switch (filterField) {
         case 'Organization': return student.organization;

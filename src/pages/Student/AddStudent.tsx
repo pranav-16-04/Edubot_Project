@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
+import { useStudentStore } from './store/studentStore';
+import { useNavigate } from '@tanstack/react-router';
+import SuccessModal from './SuccessModal'; // adjust path as needed
+
+
 
 const AddStudent = () => {
+  const navigate = useNavigate();
+  const addStudent = useStudentStore((state) => state.addStudent);
   const [formData, setFormData] = useState({
     studentId: '',
     fullName: '',
@@ -10,6 +17,7 @@ const AddStudent = () => {
     contact: '',
     dob: '',
     batch: '',
+    program: '',
     organization: '',
     apsche: '',
     isActive: false,
@@ -59,6 +67,16 @@ const AddStudent = () => {
 
     if (Object.keys(newErrors).length === 0) {
       setSubmitted(true);
+      addStudent({
+      id: formData.studentId,
+      name: formData.fullName,
+      email: formData.personalEmail,
+      mentor: 'Chloe', // or formData.mentor if you extend it
+      organization: formData.organization,
+      program: formData.program, // Or add a new input
+      status: formData.isActive ? 'Active' : 'Inactive',
+    });
+
     } else {
       setSubmitted(false);
     }
@@ -96,6 +114,9 @@ const AddStudent = () => {
             <input
             type="text"
             id="tag-course"
+            name='program'
+            value={formData.program}
+            onChange={handleChange}
             placeholder="Search Course or Program"
             className="tw-w-full tw-rounded-full tw-border tw-py-2 tw-pl-10 tw-pr-4 tw-outline-none focus:tw-ring-2 focus:tw-ring-indigo-300"
             />
@@ -120,16 +141,16 @@ const AddStudent = () => {
           <div>
             <label className="tw-font-medium">Gender</label>
             <select
-              name="gender"
-              value={formData.gender}
-              onChange={handleChange}
-              className="tw-w-full tw-border tw-rounded tw-px-3 tw-py-2"
-            >
-              <option value="">Select Gender</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            className="tw-w-full tw-border tw-rounded tw-px-3 tw-py-2"
+          >
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
 
             {errors.gender && <p className="tw-text-red-500 tw-text-xs">{errors.gender}</p>}
           </div>
@@ -232,7 +253,7 @@ const AddStudent = () => {
               onChange={handleChange}
               className="tw-w-full tw-border tw-rounded tw-px-3 tw-py-2"
             >
-              <option value="">Select</option>
+              
               <option>Yes</option>
               <option>No</option>
             </select>
@@ -286,9 +307,13 @@ const AddStudent = () => {
       </form>
 
       {submitted && (
-        <div className="tw-mt-4 tw-p-3 tw-rounded-md tw-bg-green-100 tw-text-green-800 tw-text-sm">
-          Student data submitted successfully!
-        </div>
+        <SuccessModal
+          email={formData.personalEmail}
+          onClose={() => {
+            setSubmitted(false);
+            navigate({ to: '/students' });
+          }}
+        />
       )}
     </div>
     </div>
