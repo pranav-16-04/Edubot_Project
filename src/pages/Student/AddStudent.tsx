@@ -297,7 +297,6 @@ const AddStudent = () => {
         </div>
 
         <p className="tw-text-xs tw-text-gray-500 tw-mt-3">All fields are mandatory*</p>
-
         <button
           type="submit"
           className="tw-mt-4 tw-bg-indigo-700 tw-text-white tw-px-4 tw-py-2 tw-rounded hover:tw-bg-indigo-800"
@@ -305,7 +304,6 @@ const AddStudent = () => {
           Submit
         </button>
       </form>
-
       {submitted && (
         <SuccessModal
           email={formData.personalEmail}
