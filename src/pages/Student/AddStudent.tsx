@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useStudentStore } from './store/studentStore';
 import { useNavigate } from '@tanstack/react-router';
 import SuccessModal from './SuccessModal'; // adjust path as needed
-
+import 'react-phone-input-2/lib/bootstrap.css';
+import PhoneInput from 'react-phone-input-2';
 
 
 const AddStudent = () => {
@@ -26,6 +27,7 @@ const AddStudent = () => {
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [submitted, setSubmitted] = useState(false);
+  const [contactError, setContactError] = useState<string>('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -83,27 +85,33 @@ const AddStudent = () => {
   };
 
   return (
-    <div className="tw-max-w-5xl tw-w-full tw-pr-12" style={{ paddingLeft: '17px' }}>
+    
 
-    <div className="tw-pr-6 tw-text-sm tw-text-gray-800">
+    <div>
       {/* Header */}
-      <div className="tw-mb-4 tw-flex tw-justify-between tw-items-center tw-flex-wrap">
-
-        <div className="tw-bg-[#F9FAFB] tw-px-6 tw-py-3 tw-rounded-md tw-shadow-sm tw-mb-4">
-  <div className="tw-flex tw-items-center tw-space-x-3">
-    <div className="tw-text-base tw-font-semibold">Student</div>
-    <div className="tw-text-sm tw-text-gray-500"><a href="/" className="tw-text-indigo-600 hover:tw-underline">Home</a> &gt;  <a href="/students" className="tw-text-indigo-600 hover:tw-underline">Student</a>  &gt; <a href="/students/add" className="tw-text-indigo-600 hover:tw-underline">Add Student</a></div>
+<div className="tw-bg-[#F9FAFB] tw-py-3 tw-rounded-md tw-shadow-sm tw-mb-4 tw-px-6">
+  <div className="tw-flex tw-items-center tw-gap-4">
+    <div className="tw-text-base tw-font-semibold tw-ml-1">Student</div>
+    <div className="tw-text-sm tw-text-gray-500">
+      <a href="/" className="tw-text-indigo-600 hover:tw-underline">Home</a> &gt;
+      <a href="/students" className="tw-text-indigo-600 hover:tw-underline tw-ml-1">Student</a> &gt;
+      <a href="/students/add" className="tw-text-indigo-600 hover:tw-underline tw-ml-1">Add Student</a>
+    </div>
   </div>
 </div>
 
-  <a href="#" className="tw-text-indigo-600 tw-text-sm tw-font-medium hover:tw-underline">
-    Data Import/Export
-  </a>
-</div>
+<div className="tw-max-w-5xl tw-w-full tw-pr-12" style={{ paddingLeft: '17px' }}>
+<div className="tw-pr-6 tw-text-sm tw-text-gray-800">
+   <a
+      href="#"
+      className="tw-text-indigo-600 tw-text-sm tw-font-medium hover:tw-underline tw-mt-1"
+    >
+      Data Import/Export
+    </a>
 
 
       {/* Tag Course/Program */}
-        <div className="tw-bg-white tw-shadow-sm tw-rounded-md tw-p-4 tw-mb-5">
+        <div className="tw-bg-white tw-shadow-sm tw-rounded-md tw-p-4 tw-mb-5 tw-border-t-10" style={{ borderTopWidth: '10px' }}>
         <label htmlFor="tag-course" className="tw-font-medium">
             Tag Course or Program
         </label>
@@ -203,17 +211,62 @@ const AddStudent = () => {
             {errors.dob && <p className="tw-text-red-500 tw-text-xs">{errors.dob}</p>}
           </div>
 
-          <div>
-            <label className="tw-font-medium">Contact</label>
-            <input
-              name="contact"
-              value={formData.contact}
-              onChange={handleChange}
-              className="tw-w-full tw-border tw-rounded tw-px-3 tw-py-2"
-              placeholder="+91-XXXXXX"
+          {/* Contact */}
+        <div className="tw-col-span-1 lg:tw-col-span-1">
+          <label className="tw-block tw-mb-1 tw-font-medium tw-text-sm sm:tw-text-base">
+            Contact 
+          </label>
+          <div className="tw-relative">
+            <PhoneInput
+              country={'in'}
+              value={formData.contact.replace(/^\+/, '')}
+              onChange={(value) => {
+                const cleaned = value.replace(/[^0-9]/g, '');
+                setFormData((prev) => ({
+                  ...prev,
+                  contact: '+' + cleaned
+                }));
+                setContactError('');
+              }}
+              inputStyle={{
+                width: '100%',
+                height: '40px',
+                paddingLeft: '58px',
+                fontSize: '14px',
+                borderWidth: '1px',
+                borderColor: contactError ? '#EF4444' : '#D1D5DB',
+                borderRadius: '0.375rem',
+                backgroundColor: 'white',
+              }}
+              buttonStyle={{
+                borderRight: '1px solid #D1D5DB',
+                backgroundColor: 'white',
+                borderTopLeftRadius: '0.375rem',
+                borderBottomLeftRadius: '0.375rem',
+              }}
+              containerClass="tw-w-full"
+              dropdownClass="tw-max-h-[200px] tw-overflow-y-auto tw-z-50"
+              inputProps={{
+                name: 'contact',
+                required: true,
+              }}
             />
-            {errors.contact && <p className="tw-text-red-500 tw-text-xs">{errors.contact}</p>}
+            {formData.contact && (
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData((prev) => ({ ...prev, contact: "" }))
+                }
+                className="tw-absolute tw-right-3 tw-top-1/2 -tw-translate-y-1/2 tw-text-gray-400 hover:tw-text-black tw-text-lg"
+              >
+                ✕
+              </button>
+            )}
           </div>
+          {contactError && (
+            <p className="tw-text-xs sm:tw-text-sm tw-text-red-600 tw-mt-1 tw-italic">{contactError}</p>
+          )}
+        </div>
 
           <div>
             <label className="tw-font-medium">Batch</label>
@@ -253,8 +306,8 @@ const AddStudent = () => {
               onChange={handleChange}
               className="tw-w-full tw-border tw-rounded tw-px-3 tw-py-2"
             >
-              
-              <option>Yes</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
               <option>No</option>
             </select>
           </div>
@@ -313,6 +366,7 @@ const AddStudent = () => {
           }}
         />
       )}
+    </div>
     </div>
     </div>
   );
