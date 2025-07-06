@@ -144,7 +144,7 @@ const Student = () => {
                 <td className="tw-px-4 tw-py-5">{student.id}</td>
                 <td className="tw-px-4 tw-py-3">
   <div className="tw-flex tw-items-center tw-gap-2">
-    <img src={`https://i.pravatar.cc/30?u=${student.email}`}
+    <img src={`https://i.pravatar.cc/30?u=${student.id}`} alt={student.name} 
   className="tw-rounded-full tw-w-6 tw-h-6"
 />
 
@@ -160,9 +160,15 @@ const Student = () => {
                   {student.status}
                 </td>
                 <td className="tw-px-4 tw-py-5">
+                  <Link
+                  to="/students/add"
+                  state={{ editStudent: student }as any}
+                >
                   <button title="Edit" className="tw-text-gray-700 hover:tw-text-indigo-600">
                     <FaEdit />
                   </button>
+                </Link>
+
                 </td>
               </tr>
             ))}

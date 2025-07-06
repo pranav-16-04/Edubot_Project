@@ -14,6 +14,7 @@ type Student = {
 type StudentStore = {
   students: Student[];
   addStudent: (student: Student) => void;
+  updateStudent: (student: Student) => void; // ✅ Added here
 };
 
 export const useStudentStore = create<StudentStore>()(
@@ -69,6 +70,12 @@ export const useStudentStore = create<StudentStore>()(
       addStudent: (student) =>
         set((state) => ({
           students: [...state.students, student],
+        })),
+      updateStudent: (updated) => // ✅ Update function
+        set((state) => ({
+          students: state.students.map((s) =>
+            s.id === updated.id ? updated : s
+          ),
         })),
     }),
     {
