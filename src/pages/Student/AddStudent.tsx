@@ -87,6 +87,7 @@ const AddStudent = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [contactError, setContactError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fix: Move useEffect to proper location and fix the logic
   useEffect(() => {
@@ -118,8 +119,9 @@ const AddStudent = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
     const newErrors: FormErrors = {};
 
@@ -185,6 +187,9 @@ const AddStudent = () => {
 
     // Submit logic - Fix: Only execute if no errors
     if (Object.keys(newErrors).length === 0) {
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       setSubmitted(true);
 
       const studentData: Student = {
@@ -208,9 +213,9 @@ const AddStudent = () => {
       } else {
         addStudent(studentData);
       }
-    } else {
-      setSubmitted(false);
     }
+    
+    setIsSubmitting(false);
   };
 
   return (
@@ -247,7 +252,9 @@ const AddStudent = () => {
             </label>
             <div className="tw-relative tw-mt-2">
               <span className="tw-absolute tw-left-3 tw-top-1/2 tw--translate-y-1/2 tw-text-gray-400">
-                🔍
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="tw-w-5 tw-h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
               </span>
               <input
                 type="text"
@@ -355,51 +362,53 @@ const AddStudent = () => {
                   Contact 
                 </label>
                 <div className="tw-relative">
-                  <PhoneInput
-                    country={'in'}
-                    value={formData.contact.replace(/^\+/, '')}
-                    onChange={(value) => {
-                      const cleaned = value.replace(/[^0-9]/g, '');
-                      setFormData((prev) => ({
-                        ...prev,
-                        contact: '+' + cleaned
-                      }));
-                      setContactError('');
-                    }}
-                    inputStyle={{
-                      width: '100%',
-                      height: '40px',
-                      paddingLeft: '58px',
-                      fontSize: '14px',
-                      borderWidth: '1px',
-                      borderColor: contactError ? '#EF4444' : '#D1D5DB',
-                      borderRadius: '0.375rem',
-                      backgroundColor: 'white',
-                    }}
-                    buttonStyle={{
-                      borderRight: '1px solid #D1D5DB',
-                      backgroundColor: 'white',
-                      borderTopLeftRadius: '0.375rem',
-                      borderBottomLeftRadius: '0.375rem',
-                    }}
-                    containerClass="tw-w-full"
-                    dropdownClass="tw-max-h-[200px] tw-overflow-y-auto tw-z-50"
-                    inputProps={{
-                      name: 'contact',
-                      required: true,
-                    }}
-                  />
-                  {formData.contact && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({ ...prev, contact: "" }))
-                      }
-                      className="tw-absolute tw-right-3 tw-top-1/2 -tw-translate-y-1/2 tw-text-gray-400 hover:tw-text-black tw-text-lg"
-                    >
-                      ✕
-                    </button>
-                  )}
+                  <div className={`tw-border tw-rounded ${contactError || errors.contact ? 'tw-border-red-500' : 'tw-border-gray-300'} tw-overflow-hidden`}>
+                    <PhoneInput
+                      country={'in'}
+                      value={formData.contact.replace(/^\+/, '')}
+                      onChange={(value) => {
+                        const cleaned = value.replace(/[^0-9]/g, '');
+                        setFormData((prev) => ({
+                          ...prev,
+                          contact: '+' + cleaned
+                        }));
+                        setContactError('');
+                      }}
+                      inputStyle={{
+                        width: '100%',
+                        height: '40px',
+                        paddingLeft: '58px',
+                        fontSize: '14px',
+                        border: 'none',
+                        borderRadius: '0',
+                        backgroundColor: 'white',
+                        outline: 'none'
+                      }}
+                      buttonStyle={{
+                        border: 'none',
+                        backgroundColor: 'white',
+                        borderRadius: '0',
+                        borderRight: '1px solid #D1D5DB',
+                      }}
+                      containerClass="tw-w-full"
+                      dropdownClass="tw-max-h-[200px] tw-overflow-y-auto tw-z-50"
+                      inputProps={{
+                        name: 'contact',
+                        required: true,
+                      }}
+                    />
+                    {formData.contact && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({ ...prev, contact: "" }))
+                        }
+                        className="tw-absolute tw-right-3 tw-top-1/2 -tw-translate-y-1/2 tw-text-gray-400 hover:tw-text-black tw-text-lg"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {contactError && (
                   <p className="tw-text-xs sm:tw-text-sm tw-text-red-600 tw-mt-1 tw-italic">{contactError}</p>
@@ -503,9 +512,21 @@ const AddStudent = () => {
             <p className="tw-text-xs tw-text-gray-500 tw-mt-3">All fields are mandatory*</p>
             <button
               type="submit"
-              className="tw-mt-4 tw-bg-indigo-700 tw-text-white tw-px-4 tw-py-2 tw-rounded hover:tw-bg-indigo-800"
+              disabled={isSubmitting}
+              className={`tw-mt-4 tw-px-4 tw-py-2 tw-rounded tw-flex tw-items-center tw-gap-2 tw-transition-colors ${
+                isSubmitting
+                  ? 'tw-bg-indigo-700 tw-text-white'
+                  : 'tw-bg-indigo-700 tw-text-white hover:tw-bg-indigo-800'
+              }`}
             >
-              {editStudent ? 'Update Student' : 'Add Student'}
+              {isSubmitting ? (
+                <>
+                  
+                  {editStudent ? 'Update Student' : 'Add Student'}
+                </>
+              ) : (
+                editStudent ? 'Update Student' : 'Add Student'
+              )}
             </button>
           </form>
           

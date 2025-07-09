@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { FaEdit } from 'react-icons/fa';
 import { Link } from '@tanstack/react-router';
 import { useStudentStore } from './store/studentStore'; 
 type Student = {
@@ -125,7 +124,7 @@ const Student = () => {
       {/* Table Display Section */}
       <div className="tw-overflow-x-auto tw-bg-white tw-shadow-md tw-rounded-lg">
         <table className="tw-min-w-full tw-text-left tw-text-sm">
-          <thead className="tw-bg-[#ED9121] tw-text-white tw-font-semibold">
+          <thead className="tw-bg-[#FFDF9B] tw-text-black tw-font-semibold">
             <tr>
               <th className="tw-px-4 tw-py-2">Student ID</th>
               <th className="tw-px-4 tw-py-2">Student Name</th>
@@ -160,16 +159,17 @@ const Student = () => {
                   {student.status}
                 </td>
                 <td className="tw-px-4 tw-py-5">
-                  <Link
-                  to="/students/add"
-                  state={{ editStudent: student }as any}
-                >
-                  <button title="Edit" className="tw-text-gray-700 hover:tw-text-indigo-600">
-                    <FaEdit />
-                  </button>
-                </Link>
-
-                </td>
+  <Link
+    to="/students/add"
+    state={{ editStudent: student } as any}
+  >
+    <button title="Edit" className="tw-bg-white tw-p-2 tw-rounded tw-text-gray-700 hover:tw-text-indigo-600 tw-transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="tw-w-4 tw-h-4">
+        <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+      </svg>
+    </button>
+  </Link>
+</td>
               </tr>
             ))}
           </tbody>
